@@ -15,7 +15,6 @@ struct BoardView: View {
                 BoardCanvas(controller: controller, transform: t,
                             playerLook: MarbleLook.design(app.progress.shooterDesign),
                             aimLength: app.settings.aim.points)
-                shooterAccessibility(t)
             }
             .contentShape(Rectangle())
             .gesture(
@@ -34,21 +33,28 @@ struct BoardView: View {
                         controller.endDrag()
                     }
             )
+            // The board is drawn, not made of views: nothing in it for VoiceOver.
+            .accessibilityHidden(true)
+            .overlay(alignment: .topLeading) { shooterAccessibility(t) }
         }
     }
 
+    /// An invisible button over the shooter, for VoiceOver, only while you can aim. Touches
+    /// go to the drag gesture underneath. Placed with padding (real layout, unlike an offset
+    /// or .position) so its frame is the shooter's and not the whole board's.
     @ViewBuilder
     private func shooterAccessibility(_ t: BoardTransform) -> some View {
         if controller.canAim, let s = controller.state.shooter {
             let p = t.screen(s.pos)
-            Color.clear
-                .frame(width: 48, height: 48)
-                .position(p)
-                .accessibilityElement()
-                .accessibilityLabel(app.t(.yourShooter))
-                .accessibilityHint(app.t(.shootHint))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { controller.accessibleShot() }
+            Button { controller.accessibleShot() } label: {
+                Color.clear.frame(width: 48, height: 48)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(app.t(.yourShooter))
+            .accessibilityHint(app.t(.shootHint))
+            .allowsHitTesting(false)
+            .padding(.leading, max(0, p.x - 24))
+            .padding(.top, max(0, p.y - 24))
         }
     }
 }

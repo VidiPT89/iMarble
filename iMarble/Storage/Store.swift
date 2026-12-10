@@ -8,7 +8,6 @@ final class Store {
     private static let settingsKey = "settings.v1"
 
     private let defaults: UserDefaults
-    private(set) var lastSaveFailed = false
 
     init(defaults: UserDefaults) {
         self.defaults = defaults
@@ -52,10 +51,8 @@ final class Store {
         do {
             let data = try JSONEncoder().encode(value)
             defaults.set(data, forKey: key)
-            lastSaveFailed = false
             return true
         } catch {
-            lastSaveFailed = true
             return false
         }
     }

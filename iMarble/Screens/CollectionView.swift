@@ -81,7 +81,7 @@ struct CollectionView: View {
         .accessibilityLabel(app.t(design.titleKey))
         .accessibilityValue(unlocked ? (selected ? app.t(.inUse) : "") : app.t(PlayerProgress.unlockCondition(design)))
         .accessibilityHint(unlocked && !selected ? app.t(.tapToUse) : "")
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
 

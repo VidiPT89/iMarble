@@ -7,6 +7,7 @@ struct IntroView: View {
     let onFinish: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(AppModel.self) private var app
     @State private var start = Date()
     @State private var exitAt: Double?
     @State private var done = false
@@ -38,7 +39,7 @@ struct IntroView: View {
         .ignoresSafeArea()
         .contentShape(Rectangle())
         .onTapGesture { skip() }
-        .accessibilityAction(named: Text("Skip")) { skip() }
+        .accessibilityAction(named: Text(app.t(.skip))) { skip() }
     }
 
     private var naturalExit: Double { reduceMotion ? 2.6 : creditsVisible + hold }

@@ -350,10 +350,10 @@ final class RivalTests: XCTestCase {
 
     func testChampionAvoidsTheBurntCandidate() {
         let burnt = RivalCandidate(shot: shot(0, 900),
-                                   report: ShotReport(shooter: .rival, outcome: .burnt, scored: 2, burnt: true),
+                                   report: ShotReport(outcome: .burnt, scored: 2, burnt: true),
                                    value: 20)
         let safe = RivalCandidate(shot: shot(100, 600),
-                                  report: ShotReport(shooter: .rival, outcome: .out, scored: 1, continues: true),
+                                  report: ShotReport(outcome: .out, scored: 1, continues: true),
                                   value: 14)
         var rng = SeededRandom(seed: 1)
         XCTAssertEqual(Rival.choose([burnt, safe], level: .champion, rng: &rng), safe)

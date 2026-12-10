@@ -12,15 +12,6 @@ enum Mode: String, Codable, CaseIterable, Sendable {
         case .triangle: return "triangulo"
         }
     }
-
-    var marbleCount: Int {
-        switch self {
-        case .ring: return 6
-        case .hole: return 4
-        case .line: return 7
-        case .triangle: return 10
-        }
-    }
 }
 
 enum Level: String, Codable, CaseIterable, Sendable {

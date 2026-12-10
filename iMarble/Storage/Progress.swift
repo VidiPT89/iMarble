@@ -59,11 +59,10 @@ struct Records: Codable, Equatable, Sendable {
     }
 }
 
-/// The pouch. Plain "milk" marbles are the stake; the amber shooter never leaves it.
+/// The pouch. Plain "milk" marbles are the stake. The shooter is never staked.
 struct Pouch: Codable, Equatable, Sendable {
     static let startingMilk = 8
     var milk = Pouch.startingMilk
-    let shooter: MarbleDesign = .amber
 
     enum CodingKeys: String, CodingKey { case milk }
 

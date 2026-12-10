@@ -32,8 +32,8 @@ enum L10n {
         case pouchUp, pouchDown, pouchSame, pouchFriendly, newGlass
         case you, yourTurn, rivalTurn, sudden, suddenHole
         case handYours, handRival, handDraw
-        case pouch, pouchCount, close, privacyPolicy, about, inUse, tapToUse, game
-        case shootHint, version, matchPoint
+        case pouch, pouchCount, close, privacyPolicy, inUse, tapToUse, game
+        case shootHint, version, skip
     }
 
     static func text(_ key: Key, _ lang: Language) -> String {
@@ -175,13 +175,12 @@ enum L10n {
         .pouchCount: "%d berlindes",
         .close: "Fechar",
         .privacyPolicy: "Política de privacidade",
-        .about: "Sobre",
         .inUse: "Em uso",
         .tapToUse: "Toca para usar como atirador.",
         .game: "Jogo",
         .shootHint: "Toca duas vezes para um piparote médio em frente.",
         .version: "Versão",
-        .matchPoint: "Ponto de partida",
+        .skip: "Saltar",
     ]
 
     static let en: [Key: String] = [
@@ -318,13 +317,12 @@ enum L10n {
         .pouchCount: "%d marbles",
         .close: "Close",
         .privacyPolicy: "Privacy policy",
-        .about: "About",
         .inUse: "In use",
         .tapToUse: "Tap to use as your shooter.",
         .game: "Game",
         .shootHint: "Double tap for a medium flick straight ahead.",
         .version: "Version",
-        .matchPoint: "Match point",
+        .skip: "Skip",
     ]
 }
 

@@ -5,6 +5,7 @@ struct MatchView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var controller: MatchController
+    @State private var showPauseRules = false
 
     init(config: MatchConfig, app: AppModel) {
         _controller = State(initialValue: MatchController(config: config, app: app))
@@ -73,14 +74,14 @@ struct MatchView: View {
             if controller.showCoach && controller.canAim {
                 GeometryReader { geo in
                     VStack {
-                        Spacer()
                         Text(app.t(.coach))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Palette.paper)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 14).padding(.vertical, 9)
                             .background(Capsule().fill(Palette.ink.opacity(0.88)))
-                            .padding(.bottom, geo.size.height * 0.2)
+                            .padding(.top, geo.size.height * 0.1)
+                        Spacer()
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -102,6 +103,7 @@ struct MatchView: View {
         }
         .buttonStyle(IconButtonStyle())
         .accessibilityLabel(app.t(.pause))
+        .accessibilityIdentifier("pause")
     }
 
     private var title: some View {
@@ -205,6 +207,7 @@ struct MatchView: View {
                     .foregroundStyle(Palette.text)
                 Button(app.t(.resume)) {
                     SoundEngine.shared.play(.tick)
+                    showPauseRules = false
                     controller.resume()
                 }
                 .buttonStyle(PrimaryButtonStyle())
@@ -214,6 +217,26 @@ struct MatchView: View {
                     app.goHome()
                 }
                 .buttonStyle(SecondaryButtonStyle())
+                Button {
+                    SoundEngine.shared.play(.tick)
+                    withAnimation(reduceMotion ? nil : Motion.surface) { showPauseRules.toggle() }
+                } label: {
+                    Label(app.t(.rules), systemImage: showPauseRules ? "chevron.up" : "book.closed.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.accentText)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                if showPauseRules {
+                    Text(app.t(controller.mode.rulesKey))
+                        .font(.footnote)
+                        .foregroundStyle(Palette.text)
+                        .multilineTextAlignment(.leading)
+                        .lineSpacing(3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity)
+                }
             }
             .frame(maxWidth: 320)
             .card(padding: 22)

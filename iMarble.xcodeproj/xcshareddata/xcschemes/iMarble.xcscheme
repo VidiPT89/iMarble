@@ -35,6 +35,20 @@
                ReferencedContainer = "container:iMarble.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "8C971BBFBDB5DBBA5EC1421B"
+               BuildableName = "iMarbleUITests.xctest"
+               BlueprintName = "iMarbleUITests"
+               ReferencedContainer = "container:iMarble.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -61,6 +75,17 @@
                BlueprintIdentifier = "648C20257293738625C7637D"
                BuildableName = "iMarbleTests.xctest"
                BlueprintName = "iMarbleTests"
+               ReferencedContainer = "container:iMarble.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "8C971BBFBDB5DBBA5EC1421B"
+               BuildableName = "iMarbleUITests.xctest"
+               BlueprintName = "iMarbleUITests"
                ReferencedContainer = "container:iMarble.xcodeproj">
             </BuildableReference>
          </TestableReference>

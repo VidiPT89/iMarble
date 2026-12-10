@@ -91,7 +91,7 @@ The engine, rules, rival, storage and text catalogue are tested on macOS, withou
 
 The checks cover the flick, collisions and the lip, every mode, the hole capture, burnt shots, continuations, draws and the sudden hand, the rival at each level, friendly and for-keeps pouches, the daily layout for a given date, old saves, and that every user-facing string exists in both languages.
 
-The same tests run in Xcode with `⌘U`.
+In Xcode, `⌘U` runs those same tests plus interface tests on the simulator: starting, pausing and leaving a match, a real pull and release on the board, switching language and appearance, the collection and records on a fresh install, and landscape on iPad.
 
 ## 📄 License
 

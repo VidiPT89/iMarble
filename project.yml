@@ -61,12 +61,26 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/iMarble.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/iMarble
         BUNDLE_LOADER: $(TEST_HOST)
+  iMarbleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: iMarbleUITests
+    dependencies:
+      - target: iMarble
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ividi.imarble.game.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: iMarble
 schemes:
   iMarble:
     build:
       targets:
         iMarble: all
         iMarbleTests: [test]
+        iMarbleUITests: [test]
     test:
       targets:
         - iMarbleTests
+        - iMarbleUITests

@@ -36,13 +36,12 @@ struct Effects {
     var squashes: [Int: Squash] = [:]
     private var rng = SeededRandom(seed: 0xC0FFEE)
 
-    var isEmpty: Bool { particles.isEmpty && ghosts.isEmpty && squashes.isEmpty }
-
     mutating func update(dt: Double) {
         for i in particles.indices {
             particles[i].age += dt
             particles[i].pos += particles[i].vel * dt
-            particles[i].vel *= particles[i].glint ? 0.94 : 0.9
+            // Damping per second, independent of the frame rate.
+            particles[i].vel *= pow(particles[i].glint ? 0.94 : 0.9, dt * 60)
         }
         particles.removeAll { $0.age >= $0.life }
 

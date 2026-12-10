@@ -10,10 +10,12 @@ struct ModesView: View {
                     card(choice: .mode(mode), title: app.t(mode.titleKey), tag: app.t(mode.tagKey)) {
                         ModeIcon(mode: mode, decade: app.progress.decade)
                     }
+                    .accessibilityIdentifier("mode.\(mode.rawValue)")
                 }
                 card(choice: .daily, title: app.t(.daily), tag: app.t(.tagDaily)) {
                     DailyIcon(won: app.dailyWonToday)
                 }
+                .accessibilityIdentifier("mode.daily")
             }
             .padding(16)
             .frame(maxWidth: 640)

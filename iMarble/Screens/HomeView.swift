@@ -59,6 +59,7 @@ struct HomeView: View {
                     .background(Circle().fill(Palette.ink.opacity(0.72)))
             }
             .accessibilityLabel(app.t(.settings))
+            .accessibilityIdentifier("settingsGear")
         }
     }
 
@@ -74,6 +75,7 @@ struct HomeView: View {
             }
             AmberSegmented(options: Decade.allCases.map { ($0, "\($0.rawValue)") },
                            selection: Binding(get: { app.progress.decade }, set: { app.setDecade($0) }))
+                .accessibilityElement(children: .contain)
                 .accessibilityLabel(app.t(.decade))
 
             Button {
@@ -121,6 +123,7 @@ struct HomeView: View {
             Label(app.t(key), systemImage: icon)
         }
         .buttonStyle(SecondaryButtonStyle())
+        .accessibilityIdentifier("nav.\(key.rawValue)")
     }
 }
 

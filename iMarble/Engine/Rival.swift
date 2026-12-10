@@ -84,7 +84,7 @@ enum Rival {
     static func evaluate(state: MatchState, shot: Flick.Shot) -> RivalCandidate {
         var copy = state
         copy.shoot(shot)
-        let report = copy.runShot() ?? ShotReport(shooter: state.current)
+        let report = copy.runShot() ?? ShotReport()
         let me = state.current
         var value = Double(report.scored) * 10
         if report.continues { value += 4 }

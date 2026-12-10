@@ -12,11 +12,13 @@ struct SettingsView: View {
                     section(app.t(.language)) {
                         AmberSegmented(options: [(Language.pt, L10n.text(.portuguese, .pt)), (Language.en, L10n.text(.english, .en))],
                                        selection: $model.settings.language)
+                            .accessibilityElement(children: .contain)
                             .accessibilityLabel(app.t(.language))
                     }
                     section(app.t(.appearance)) {
                         AmberSegmented(options: [(Appearance.dark, app.t(.dark)), (.light, app.t(.light)), (.system, app.t(.system))],
                                        selection: $model.settings.appearance)
+                            .accessibilityElement(children: .contain)
                             .accessibilityLabel(app.t(.appearance))
                     }
                     section(app.t(.game)) {
@@ -96,6 +98,7 @@ struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(app.t(.close)) { dismiss() }
+                        .accessibilityIdentifier("closeSettings")
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Palette.accentText)
                 }

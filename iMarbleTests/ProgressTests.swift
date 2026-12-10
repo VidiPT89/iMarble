@@ -34,7 +34,6 @@ final class PouchTests: XCTestCase {
         let loss = p.record(summary(winner: .rival, keeps: true), today: "2026-12-10")
         XCTAssertEqual(p.pouch.milk, 8)
         XCTAssertEqual(loss.pouchChange, -1)
-        XCTAssertEqual(p.pouch.shooter, .amber, "The shooter is never staked")
         XCTAssertTrue(p.isUnlocked(.amber))
     }
 

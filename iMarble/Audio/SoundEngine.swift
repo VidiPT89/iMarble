@@ -126,9 +126,18 @@ final class SoundEngine {
         do { try engine.start() } catch { started = false }
     }
 
+    /// A call, an alarm or a route change stops the engine; start it again on the next sound.
+    private func ensureRunning() {
+        startIfNeeded()
+        if started && !engine.isRunning {
+            try? AVAudioSession.sharedInstance().setActive(true)
+            try? engine.start()
+        }
+    }
+
     func play(_ cue: Cue) {
         guard enabled else { return }
-        startIfNeeded()
+        ensureRunning()
         var new: [Voice] = []
         switch cue {
         case let .click(strength, clay):
@@ -169,7 +178,7 @@ final class SoundEngine {
     func setRoll(speed: Double) {
         guard enabled else { return }
         let target = speed > 40 ? min((speed - 40) / 1000, 1) * 0.06 : 0
-        if target > 0 { startIfNeeded() }
+        if target > 0 { ensureRunning() }
         lock.withLock { $0.rollTarget = target }
     }
 }

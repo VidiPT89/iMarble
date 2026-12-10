@@ -284,8 +284,6 @@ final class MatchController {
         fire(shot)
     }
 
-    func cancelDrag() { drag = nil }
-
     /// VoiceOver: a medium flick straight at the obvious target.
     func accessibleShot() {
         guard canAim, let s = state.shooter else { return }

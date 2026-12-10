@@ -26,6 +26,7 @@
 		770430C278CB125EF1DA9040 /* Progress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6F3E3BEC06434FAA21506F /* Progress.swift */; };
 		8862843027B430197FA5DB94 /* SoundEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 834837343FFD8C8C20A6BAE3 /* SoundEngine.swift */; };
 		8868BB8BF3C30B8DEE1581DA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE77C4E745C526956DCF469C /* Theme.swift */; };
+		A67D5EF1336215822A6918E7 /* iMarbleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A9F4C8E91AC97D4F079FAF5 /* iMarbleUITests.swift */; };
 		A6EEF2BA49847080E0D8CB11 /* Daily.swift in Sources */ = {isa = PBXBuildFile; fileRef = CADBD016A91E0295284DFE8B /* Daily.swift */; };
 		AA1A74BD561A2FD3BB0A9252 /* MarbleArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4741A619971C8E2A3B38AAF /* MarbleArt.swift */; };
 		B48A2DE5A82DD5A7F51F06CC /* Layouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA4CDE2E43380A1B9013D80 /* Layouts.swift */; };
@@ -49,12 +50,20 @@
 			remoteGlobalIDString = 516FD99A72E3124A7E9EB385;
 			remoteInfo = iMarble;
 		};
+		6322B30AF659CC58A303FA71 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2C8D3C036A9EFE95B44454FB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 516FD99A72E3124A7E9EB385;
+			remoteInfo = iMarble;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		156F092F9F0CF357F5083389 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		1ABFB0FDC85F6A63EA599913 /* GroundArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroundArt.swift; sourceTree = "<group>"; };
 		1FCA79688305DB3E0079D235 /* MatchController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchController.swift; sourceTree = "<group>"; };
+		2A9F4C8E91AC97D4F079FAF5 /* iMarbleUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iMarbleUITests.swift; sourceTree = "<group>"; };
 		32FFAF33E13D567049422268 /* CollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionView.swift; sourceTree = "<group>"; };
 		33F7ED00E67C1946C950ABD2 /* Vec2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vec2.swift; sourceTree = "<group>"; };
 		383D903BAD7FB314B146181C /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
@@ -76,6 +85,7 @@
 		834837343FFD8C8C20A6BAE3 /* SoundEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundEngine.swift; sourceTree = "<group>"; };
 		8DDFECAD87A2D9E2D20EFA9D /* Flick.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Flick.swift; sourceTree = "<group>"; };
 		9BA4CDE2E43380A1B9013D80 /* Layouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layouts.swift; sourceTree = "<group>"; };
+		A750EBA2C5F22C3636F12DE6 /* iMarbleUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = iMarbleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD91BBBB68FCF87F0778CD7C /* EngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineTests.swift; sourceTree = "<group>"; };
 		B567F72CE9D13D079D52032D /* MatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchView.swift; sourceTree = "<group>"; };
 		C9CAF1FDC527F60F9CF9D26D /* IntroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntroView.swift; sourceTree = "<group>"; };
@@ -126,6 +136,14 @@
 			path = iMarbleTests;
 			sourceTree = "<group>";
 		};
+		373CDAFECCBF7DDB943779F6 /* iMarbleUITests */ = {
+			isa = PBXGroup;
+			children = (
+				2A9F4C8E91AC97D4F079FAF5 /* iMarbleUITests.swift */,
+			);
+			path = iMarbleUITests;
+			sourceTree = "<group>";
+		};
 		4DE44D587538C5294BF24F70 /* Localization */ = {
 			isa = PBXGroup;
 			children = (
@@ -170,6 +188,7 @@
 			children = (
 				095CA4385C578FA8D26C95FD /* iMarble */,
 				2B0E13B445F5B3651E5602FF /* iMarbleTests */,
+				373CDAFECCBF7DDB943779F6 /* iMarbleUITests */,
 				E11618195AD76F377E1D17AF /* Products */,
 			);
 			sourceTree = "<group>";
@@ -207,6 +226,7 @@
 			children = (
 				E2BFAD7B8F30F77BAD7DBF05 /* iMarble.app */,
 				E7E562E966814A939700D09D /* iMarbleTests.xctest */,
+				A750EBA2C5F22C3636F12DE6 /* iMarbleUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -250,6 +270,24 @@
 			productReference = E7E562E966814A939700D09D /* iMarbleTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		8C971BBFBDB5DBBA5EC1421B /* iMarbleUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F07FF33DC0F75C4C59858318 /* Build configuration list for PBXNativeTarget "iMarbleUITests" */;
+			buildPhases = (
+				23C26069BDD1663E7D7D832F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				11C8DF462A6B37B7DA1B56D4 /* PBXTargetDependency */,
+			);
+			name = iMarbleUITests;
+			packageProductDependencies = (
+			);
+			productName = iMarbleUITests;
+			productReference = A750EBA2C5F22C3636F12DE6 /* iMarbleUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -265,6 +303,10 @@
 					};
 					648C20257293738625C7637D = {
 						DevelopmentTeam = S769436W24;
+					};
+					8C971BBFBDB5DBBA5EC1421B = {
+						DevelopmentTeam = S769436W24;
+						TestTargetID = 516FD99A72E3124A7E9EB385;
 					};
 				};
 			};
@@ -284,6 +326,7 @@
 			targets = (
 				516FD99A72E3124A7E9EB385 /* iMarble */,
 				648C20257293738625C7637D /* iMarbleTests */,
+				8C971BBFBDB5DBBA5EC1421B /* iMarbleUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -300,6 +343,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		23C26069BDD1663E7D7D832F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A67D5EF1336215822A6918E7 /* iMarbleUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		27B14B5A3F7898D30A2094A4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -348,6 +399,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		11C8DF462A6B37B7DA1B56D4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 516FD99A72E3124A7E9EB385 /* iMarble */;
+			targetProxy = 6322B30AF659CC58A303FA71 /* PBXContainerItemProxy */;
+		};
 		A607FBD827DA658A55F78930 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 516FD99A72E3124A7E9EB385 /* iMarble */;
@@ -535,6 +591,40 @@
 			};
 			name = Release;
 		};
+		62FB03A82350C5D2DFEF30CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.imarble.game.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = iMarble;
+			};
+			name = Release;
+		};
+		F5FA1DEE16B00FAA2B1B4DAD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.imarble.game.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = iMarble;
+			};
+			name = Debug;
+		};
 		FDE9FD03D823B7D21B0C1778 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -581,6 +671,15 @@
 			buildConfigurations = (
 				3DC518B01AFC3CFC5F96E1BD /* Debug */,
 				566A9F07F553D096546F6C33 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F07FF33DC0F75C4C59858318 /* Build configuration list for PBXNativeTarget "iMarbleUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F5FA1DEE16B00FAA2B1B4DAD /* Debug */,
+				62FB03A82350C5D2DFEF30CD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

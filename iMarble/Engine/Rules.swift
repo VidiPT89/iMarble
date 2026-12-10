@@ -20,7 +20,6 @@ struct Tally: Equatable, Codable, Sendable {
 }
 
 struct ShotReport: Equatable, Sendable {
-    var shooter: Player
     var outcome: ShotOutcome = .miss
     /// Marbles knocked out, or points in the hole.
     var scored = 0
@@ -110,8 +109,6 @@ struct MatchState: Equatable, Sendable {
     var shooter: Body? { shooterID.flatMap { world.body($0) } }
 
     var gameBodies: [Body] { world.bodies.filter { !$0.kind.isShooter } }
-
-    var isRolling: Bool { phase == .rolling }
 
     func layoutSeed(forHand hand: Int) -> UInt32 {
         if let dailyDate {
@@ -248,7 +245,7 @@ struct MatchState: Equatable, Sendable {
 
     private mutating func resolve() -> ShotReport {
         let me = current
-        var report = ShotReport(shooter: me)
+        var report = ShotReport()
 
         switch mode {
         case .ring, .triangle, .line:
@@ -380,20 +377,7 @@ struct MatchState: Equatable, Sendable {
         }
     }
 
-    mutating func debugMoveShooter(to p: Vec2) {
-        guard let id = shooterID, let i = world.index(of: id) else { return }
-        var w = world
-        w.bodies[i].pos = p
-        w.bodies[i].prevPos = p
-        world = w
-    }
-
     mutating func debugSetHandScore(_ t: Tally) { handScore = t }
 
     mutating func debugSetPoints(_ t: Tally) { points = t }
-
-    mutating func debugForceDraws(_ n: Int) {
-        drawStreak = n
-        sudden = n >= 2
-    }
 }
