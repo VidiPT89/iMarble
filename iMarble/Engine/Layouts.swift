@@ -2,6 +2,11 @@ import Foundation
 
 enum Mode: String, Codable, CaseIterable, Sendable {
     case ring, hole, line, triangle
+    /// The three holes (búlica): 1, 2, 3 and back to 2 and 1, then hunt the rival.
+    case covas
+
+    /// The Hole and Three Holes are played as one game, not to two hands.
+    var isSingleGame: Bool { self == .hole || self == .covas }
 
     /// Salt for the daily layout seed.
     var salt: String {
@@ -10,6 +15,7 @@ enum Mode: String, Codable, CaseIterable, Sendable {
         case .hole: return "buraco"
         case .line: return "linha"
         case .triangle: return "triangulo"
+        case .covas: return "covas"
         }
     }
 }
@@ -40,6 +46,10 @@ enum Geometry {
     static let gameRadius = 14.0
     static let shooterRadius = 16.0
     static let maxPlacementTries = 80
+    /// Three holes in a straight line, the first one nearest the risco.
+    static let covas = [Vec2(0, -55), Vec2(0, 45), Vec2(0, 145)]
+    /// The run of holes, by index into `covas`: 1, 2, 3, 2, 1.
+    static let covasRoute = [0, 1, 2, 1, 0]
 
     /// The chalk ring for a mode, if it has one.
     static func ringRadius(for mode: Mode) -> Double? {
@@ -93,6 +103,9 @@ enum Layouts {
                 }
             }
             return points
+        case .covas:
+            // No marbles in play: only the two shooters, on their way round the holes.
+            return []
         }
     }
 

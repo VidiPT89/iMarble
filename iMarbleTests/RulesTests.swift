@@ -46,7 +46,7 @@ final class RingTests: XCTestCase {
                 sawContinue = true
                 XCTAssertTrue(r.continues)
                 XCTAssertEqual(s.current, .me)
-                XCTAssertFalse(s.fromRisco, "Shoot again from where the shooter stopped")
+                XCTAssertNotEqual(s.shooter?.pos, Geometry.risco, "Shoot again from where the shooter stopped")
                 XCTAssertGreaterThan(s.shooter!.pos.length, Geometry.ringRadius)
             } else {
                 sawMiss = true

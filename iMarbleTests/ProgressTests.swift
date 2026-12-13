@@ -163,10 +163,11 @@ final class DailyTests: XCTestCase {
     }
 
     func testModeAndDecadeComeFromTheDayOfYear() {
-        XCTAssertEqual(DailyChallenge(date: "x", dayOfYear: 4).mode, .ring)
-        XCTAssertEqual(DailyChallenge(date: "x", dayOfYear: 5).mode, .hole)
+        XCTAssertEqual(DailyChallenge(date: "x", dayOfYear: 5).mode, .ring)
+        XCTAssertEqual(DailyChallenge(date: "x", dayOfYear: 6).mode, .hole)
         XCTAssertEqual(DailyChallenge(date: "x", dayOfYear: 6).decade, .eighties)
-        XCTAssertEqual(DailyChallenge(date: "x", dayOfYear: 7).mode, .triangle)
+        XCTAssertEqual(DailyChallenge(date: "x", dayOfYear: 8).mode, .triangle)
+        XCTAssertEqual(DailyChallenge(date: "x", dayOfYear: 9).mode, .covas, "Three Holes is in the daily rotation")
         XCTAssertEqual(DailyChallenge(date: "x", dayOfYear: 7).level, .rival)
     }
 

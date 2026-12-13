@@ -145,6 +145,8 @@ struct MatchView: View {
         let who = sb.current == .me ? app.t(.yourTurn) : app.t(.rivalTurn)
         let caption: String
         switch controller.stage {
+        case .playerAim where controller.mode == .covas:
+            caption = sb.nextCova.map { app.t(.nextCova, $0) } ?? app.t(.hunt)
         case .playerAim: caption = app.t(.pull)
         case .rivalThinking, .rivalAiming: caption = app.t(.rivalAims)
         default: caption = " "
@@ -273,34 +275,58 @@ struct ScoreView: View {
 
     var body: some View {
         let isHole = mode == .hole
-        let mine = isHole ? scoreboard.points.me : scoreboard.hands.me
-        let theirs = isHole ? scoreboard.points.rival : scoreboard.hands.rival
+        let isCovas = mode == .covas
+        let mine = isHole ? scoreboard.points.me : (isCovas ? scoreboard.covas.me : scoreboard.hands.me)
+        let theirs = isHole ? scoreboard.points.rival : (isCovas ? scoreboard.covas.rival : scoreboard.hands.rival)
+        let unit = isHole ? app.t(.points) : (isCovas ? "\(app.t(.covasRun)) / \(Geometry.covasRoute.count)" : app.t(.hands))
         HStack(spacing: 10) {
-            side(look: playerLook, ring: .shooter, value: mine, extra: isHole ? nil : scoreboard.handScore.me, active: scoreboard.current == .me)
+            side(look: playerLook, ring: .shooter, value: mine, extra: isHole || isCovas ? nil : scoreboard.handScore.me,
+                 route: isCovas, active: scoreboard.current == .me)
             Text(":")
                 .font(.title3.weight(.heavy))
                 .foregroundStyle(Palette.secondaryText)
-            side(look: .rivalShooter, ring: .rival, value: theirs, extra: isHole ? nil : scoreboard.handScore.rival, active: scoreboard.current == .rival)
+            side(look: .rivalShooter, ring: .rival, value: theirs, extra: isHole || isCovas ? nil : scoreboard.handScore.rival,
+                 route: isCovas, active: scoreboard.current == .rival)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
+        // The score keeps its size; a long mode title shrinks or truncates instead.
+        .fixedSize()
         .background(Capsule().fill(Palette.surface))
         .overlay(Capsule().strokeBorder(Palette.surfaceStroke, lineWidth: 1))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(app.t(.you)) \(mine), \(app.t(.rival)) \(theirs), \(isHole ? app.t(.points) : app.t(.hands))")
+        .accessibilityLabel("\(app.t(.you)) \(mine), \(app.t(.rival)) \(theirs), \(unit)")
     }
 
-    private func side(look: MarbleLook, ring: MarbleRing, value: Int, extra: Int?, active: Bool) -> some View {
-        HStack(spacing: 6) {
+    private func side(look: MarbleLook, ring: MarbleRing, value: Int, extra: Int?, route: Bool = false, active: Bool) -> some View {
+        let matador = route && value >= Geometry.covasRoute.count
+        return HStack(spacing: 6) {
             MarbleView(look: look, size: 22, ring: ring, shadow: false)
                 .opacity(active ? 1 : 0.55)
             VStack(spacing: 0) {
-                Text("\(value)")
-                    .font(.title3.weight(.heavy))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.text)
-                    .contentTransition(.numericText())
-                if let extra {
+                if matador {
+                    // The run is done: a matador.
+                    Image(systemName: "scope")
+                        .font(.title3.weight(.heavy))
+                        .foregroundStyle(Palette.amber)
+                } else {
+                    Text("\(value)")
+                        .font(.title3.weight(.heavy))
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.text)
+                        .contentTransition(.numericText())
+                }
+                if route {
+                    // One dot per hole of the run, 1 2 3 2 1.
+                    HStack(spacing: 2) {
+                        ForEach(0..<Geometry.covasRoute.count, id: \.self) { i in
+                            Circle()
+                                .fill(i < value ? Palette.amber : Palette.secondaryText.opacity(0.3))
+                                .frame(width: 4, height: 4)
+                        }
+                    }
+                    .frame(height: 4)
+                } else if let extra {
                     HStack(spacing: 2) {
                         ForEach(0..<min(extra, 10), id: \.self) { _ in
                             Circle().fill(Palette.amber).frame(width: 4, height: 4)
@@ -321,8 +347,8 @@ private struct OutcomeBanner: View {
     var body: some View {
         let color: Color = {
             switch outcome {
-            case .out, .sunk: return Palette.amber
-            case .burnt: return Color(hex: 0xE5484D)
+            case .out, .sunk, .cova, .matador, .killed: return Palette.amber
+            case .burnt, .wrongCova: return Color(hex: 0xE5484D)
             default: return Palette.paper
             }
         }()

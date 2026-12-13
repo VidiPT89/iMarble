@@ -12,6 +12,7 @@
 		0B619157D3FE151FC6F9E83F /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 156F092F9F0CF357F5083389 /* Haptics.swift */; };
 		184C9B0104235053F80F27A6 /* GroundArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABFB0FDC85F6A63EA599913 /* GroundArt.swift */; };
 		2A91300028C0F63751D26A9A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5EA6FFD0D754869B281EEBF2 /* Assets.xcassets */; };
+		2BFD440AFFEB9050DD5FD020 /* CovasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DF65D1F307C46A4446EB925 /* CovasTests.swift */; };
 		2F07C8A629F3468AF7140540 /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500A09BAF3ACFE13D968C82C /* ResultView.swift */; };
 		3D5B13E45502ED38355F081D /* RulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43B0D5228DEEF0D354C12E43 /* RulesTests.swift */; };
 		4186656337D85B640D108150 /* Physics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71D36AB8498037B993B8997C /* Physics.swift */; };
@@ -71,6 +72,7 @@
 		3F310B4C28C3A3CF2101F244 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		4316CA82533A3EA5B566E608 /* Effects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Effects.swift; sourceTree = "<group>"; };
 		43B0D5228DEEF0D354C12E43 /* RulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RulesTests.swift; sourceTree = "<group>"; };
+		4DF65D1F307C46A4446EB925 /* CovasTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CovasTests.swift; sourceTree = "<group>"; };
 		4E6F3E3BEC06434FAA21506F /* Progress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Progress.swift; sourceTree = "<group>"; };
 		4FFB78A992DD3913060827C6 /* Rival.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rival.swift; sourceTree = "<group>"; };
 		500A09BAF3ACFE13D968C82C /* ResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultView.swift; sourceTree = "<group>"; };
@@ -132,6 +134,7 @@
 		2B0E13B445F5B3651E5602FF /* iMarbleTests */ = {
 			isa = PBXGroup;
 			children = (
+				4DF65D1F307C46A4446EB925 /* CovasTests.swift */,
 				AD91BBBB68FCF87F0778CD7C /* EngineTests.swift */,
 				7ECED4C5C563C4ACB4C5E5C3 /* ProgressTests.swift */,
 				43B0D5228DEEF0D354C12E43 /* RulesTests.swift */,
@@ -394,6 +397,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2BFD440AFFEB9050DD5FD020 /* CovasTests.swift in Sources */,
 				C9A8EA2AAA1D84654EFCC6A4 /* EngineTests.swift in Sources */,
 				BF8FE0A32CA404482ACEF523 /* ProgressTests.swift in Sources */,
 				3D5B13E45502ED38355F081D /* RulesTests.swift in Sources */,
@@ -450,7 +454,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = S769436W24;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -570,7 +574,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = S769436W24;
 				ENABLE_NS_ASSERTIONS = NO;

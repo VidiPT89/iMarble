@@ -67,7 +67,7 @@ struct ResultView: View {
 
     private var lastHand: some View {
         VStack(spacing: 4) {
-            Text(result.isHole ? app.t(.points) : app.t(.lastHand))
+            Text(app.t(result.scoreKey))
                 .font(.caption.weight(.semibold))
                 .textCase(.uppercase)
                 .foregroundStyle(Palette.secondaryText)

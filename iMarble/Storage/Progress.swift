@@ -1,8 +1,8 @@
 import Foundation
 
-/// The twelve glass designs. All cosmetic: none changes the physics.
+/// The thirteen glass designs. All cosmetic: none changes the physics.
 enum MarbleDesign: String, Codable, CaseIterable, Sendable {
-    case milk, amber, catsEye, galaxy, clay, agate, onion, steel, sun, schoolyard, night, clearGlass
+    case milk, amber, catsEye, galaxy, clay, agate, onion, steel, matador, sun, schoolyard, night, clearGlass
 }
 
 /// What one finished match tells the records and the collection.
@@ -185,6 +185,7 @@ struct PlayerProgress: Codable, Equatable, Sendable {
         open(.agate, when: m.mode == .hole && won)
         open(.onion, when: m.mode == .line && won)
         open(.steel, when: m.mode == .triangle && won)
+        open(.matador, when: m.mode == .covas && won)
         open(.sun, when: m.dailyDate != nil && won)
         open(.schoolyard, when: records.currentDayStreak(today: today) >= 3 || records.dayStreak >= 3)
         open(.night, when: records.wins >= 10)
@@ -202,6 +203,7 @@ struct PlayerProgress: Codable, Equatable, Sendable {
         case .agate: return .unlockAgate
         case .onion: return .unlockOnion
         case .steel: return .unlockSteel
+        case .matador: return .unlockMatador
         case .sun: return .unlockSun
         case .schoolyard: return .unlockSchoolyard
         case .night: return .unlockNight

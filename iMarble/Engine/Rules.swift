@@ -2,6 +2,9 @@ import Foundation
 
 enum ShotOutcome: String, Equatable, Sendable {
     case out, sunk, burnt, miss
+    /// Three Holes: the next hole of the run, a hole out of order,
+    /// the last hole of the run, and the rival's marble hit by a matador.
+    case cova, wrongCova, matador, killed
 }
 
 struct Tally: Equatable, Codable, Sendable {
@@ -25,8 +28,13 @@ struct ShotReport: Equatable, Sendable {
     var scored = 0
     var shooterSunk = false
     var burnt = false
-    /// The shooter stopped against the hole without falling in.
+    /// The shooter stopped against the hole without falling in, or, in Three Holes,
+    /// fell into a hole out of order.
     var stuck = false
+    /// Three Holes: this shot finished the run of holes.
+    var becameMatador = false
+    /// Three Holes: a matador hit the rival's marble.
+    var killed = false
     var continues = false
     var handOver = false
     var handWinner: Player?
@@ -66,6 +74,11 @@ struct MatchState: Equatable, Sendable {
     let baseSeed: UInt32
     /// Calendar day for the daily schoolyard, `yyyy-MM-dd`.
     let dailyDate: String?
+    /// Three Holes: how far along the run 1, 2, 3, 2, 1 each player is.
+    /// The full run makes a matador.
+    private(set) var covas = Tally()
+    /// Three Holes: each player's own marble, which stays where it stops between turns.
+    private(set) var marbleIDs: [Player: Int] = [:]
 
     private(set) var world: World
     private(set) var current: Player
@@ -80,11 +93,9 @@ struct MatchState: Equatable, Sendable {
     private(set) var shotCount = 0
     private(set) var phase: MatchPhase = .aiming
     private(set) var shooterID: Int?
-    private(set) var fromRisco = true
     private(set) var matchWinner: Player?
     private(set) var stats = MatchStats()
     private(set) var kinds: [Int: BodyKind] = [:]
-    private(set) var lastReport: ShotReport?
     private var nextID = 0
 
     // Tracking for the shot in flight.
@@ -92,6 +103,10 @@ struct MatchState: Equatable, Sendable {
     private var shotShooterSunk = false
     private var shotShooterCrossed = false
     private var shotNeutralsSunk = 0
+    private var shotShooterCaptured = false
+    private var shotOtherCaptured = false
+    private var shotHitRival = false
+    private var shotFromMatador = false
 
     init(mode: Mode, decade: Decade, seed: UInt32, dailyDate: String? = nil, starter: Player = .me) {
         self.mode = mode
@@ -110,6 +125,17 @@ struct MatchState: Equatable, Sendable {
 
     var gameBodies: [Body] { world.bodies.filter { !$0.kind.isShooter } }
 
+    /// Three Holes: the player's own marble, if it is on the ground yet.
+    func marble(of player: Player) -> Body? { marbleIDs[player].flatMap { world.body($0) } }
+
+    /// Three Holes: true once the player has gone 1, 2, 3, 2, 1.
+    func isMatador(_ player: Player) -> Bool { covas[player] >= Geometry.covasRoute.count }
+
+    /// Three Holes: the index of the next hole the player has to make, nil for a matador.
+    func nextCova(for player: Player) -> Int? {
+        isMatador(player) ? nil : Geometry.covasRoute[covas[player]]
+    }
+
     func layoutSeed(forHand hand: Int) -> UInt32 {
         if let dailyDate {
             return hand == 0
@@ -122,15 +148,22 @@ struct MatchState: Equatable, Sendable {
     // MARK: - Hand setup
 
     private mutating func startHand() {
-        var w = World(deceleration: decade.deceleration,
-                      hole: mode == .hole ? Hole(center: Geometry.holeCenter) : nil)
+        var w: World
+        switch mode {
+        case .hole:
+            w = World(deceleration: decade.deceleration, hole: Hole(center: Geometry.holeCenter))
+        case .covas:
+            w = World(deceleration: decade.deceleration, holes: Geometry.covas.map { Hole(center: $0) }, keepsCaptured: true)
+        default:
+            w = World(deceleration: decade.deceleration)
+        }
         let positions = Layouts.positions(for: mode, seed: layoutSeed(forHand: handNumber))
         for (i, p) in positions.enumerated() {
             let tint: Int
             switch mode {
             case .ring: tint = i
             case .hole: tint = 6
-            case .line, .triangle: tint = i % 6
+            case .line, .triangle, .covas: tint = i % 6
             }
             let body = Body(id: makeID(), kind: .game(tint: tint), pos: p, radius: Geometry.gameRadius)
             kinds[body.id] = body.kind
@@ -138,6 +171,8 @@ struct MatchState: Equatable, Sendable {
         }
         world = w
         handScore = Tally()
+        covas = Tally()
+        marbleIDs = [:]
         phase = .aiming
         shooterID = nil
         placeShooter(for: current)
@@ -149,13 +184,26 @@ struct MatchState: Equatable, Sendable {
     }
 
     private mutating func placeShooter(for player: Player) {
+        if mode == .covas {
+            // Each marble stays where it stopped. The first time, it goes down at the risco.
+            if let id = marbleIDs[player], world.body(id) != nil {
+                shooterID = id
+                return
+            }
+            let body = Body(id: makeID(), kind: .shooter(player), pos: freeSpot(near: Geometry.risco),
+                            radius: Geometry.shooterRadius)
+            kinds[body.id] = body.kind
+            world.bodies.append(body)
+            marbleIDs[player] = body.id
+            shooterID = body.id
+            return
+        }
         if let id = shooterID { world.remove(id: id) }
         let body = Body(id: makeID(), kind: .shooter(player), pos: freeSpot(near: Geometry.risco),
                         radius: Geometry.shooterRadius)
         kinds[body.id] = body.kind
         world.bodies.append(body)
         shooterID = body.id
-        fromRisco = true
     }
 
     private func freeSpot(near point: Vec2) -> Vec2 {
@@ -183,6 +231,10 @@ struct MatchState: Equatable, Sendable {
         shotShooterSunk = false
         shotShooterCrossed = false
         shotNeutralsSunk = 0
+        shotShooterCaptured = false
+        shotOtherCaptured = false
+        shotHitRival = false
+        shotFromMatador = mode == .covas && isMatador(current)
         shotCount += 1
     }
 
@@ -198,12 +250,23 @@ struct MatchState: Equatable, Sendable {
         let physics = world.step()
         for event in physics {
             result.events.append(.physics(event))
-            if case let .captured(id, _, _) = event {
+            switch event {
+            case let .captured(id, _, _, _):
                 if id == shooterID {
                     shotShooterSunk = true
-                } else {
+                    shotShooterCaptured = true
+                } else if mode == .hole {
                     shotNeutralsSunk += 1
+                } else if mode == .covas && id == marbleIDs[current.other] {
+                    shotOtherCaptured = true
                 }
+            case let .collision(a, b, _, _, _):
+                if mode == .covas, let mine = shooterID, let theirs = marbleIDs[current.other],
+                   Set([a, b]) == Set([mine, theirs]) {
+                    shotHitRival = true
+                }
+            default:
+                break
             }
         }
 
@@ -224,7 +287,7 @@ struct MatchState: Equatable, Sendable {
             if let s = shooter, s.pos.y > Geometry.goalY {
                 shotShooterCrossed = true
             }
-        case .hole:
+        case .hole, .covas:
             break
         }
 
@@ -301,15 +364,49 @@ struct MatchState: Equatable, Sendable {
                 report.continues = true
                 continueTurn()
             }
+
+        case .covas:
+            resolveCovas(me: me, report: &report)
         }
 
-        lastReport = report
         return report
+    }
+
+    private mutating func resolveCovas(me: Player, report: inout ShotReport) {
+        // Knocked by you into their own next hole: luck, and it counts for them.
+        if shotOtherCaptured, let theirs = marble(of: me.other), let hole = theirs.inHole,
+           hole == nextCova(for: me.other) {
+            covas[me.other] += 1
+            stats.holes[me.other] += 1
+        }
+        if shotFromMatador && shotHitRival {
+            report.killed = true
+            report.outcome = .killed
+            endSingleGame(winner: me, score: covas, report: &report)
+            return
+        }
+        // Where the marble came to rest decides: a hole it fell into this shot.
+        if shotShooterCaptured, let hole = shooter?.inHole {
+            if let target = nextCova(for: me), hole == target {
+                covas[me] += 1
+                stats.holes[me] += 1
+                report.scored = 1
+                report.becameMatador = isMatador(me)
+                report.outcome = report.becameMatador ? .matador : .cova
+                report.continues = true
+                continueTurn()
+                return
+            }
+            report.stuck = true
+            report.outcome = .wrongCova
+        } else {
+            report.outcome = .miss
+        }
+        endTurn()
     }
 
     private mutating func continueTurn() {
         phase = .aiming
-        fromRisco = false
     }
 
     private mutating func endTurn() {
@@ -344,9 +441,14 @@ struct MatchState: Equatable, Sendable {
     }
 
     private mutating func endHoleMatch(winner: Player, report: inout ShotReport) {
+        endSingleGame(winner: winner, score: points, report: &report)
+    }
+
+    /// The Hole and Three Holes are one game each: the first win is the match.
+    private mutating func endSingleGame(winner: Player, score: Tally, report: inout ShotReport) {
         stats.handsPlayed += 1
         stats.handsWon[winner] += 1
-        lastHandScore = points
+        lastHandScore = score
         hands[winner] += 1
         matchWinner = winner
         report.handOver = true
@@ -380,4 +482,17 @@ struct MatchState: Equatable, Sendable {
     mutating func debugSetHandScore(_ t: Tally) { handScore = t }
 
     mutating func debugSetPoints(_ t: Tally) { points = t }
+
+    mutating func debugSetCovas(_ t: Tally) { covas = t }
+
+    /// Three Holes: puts a player's marble down at a spot, in a hole if `hole` is given.
+    mutating func debugPlaceMarble(_ player: Player, at p: Vec2, hole: Int? = nil) {
+        if let id = marbleIDs[player] { world.remove(id: id) }
+        var body = Body(id: makeID(), kind: .shooter(player), pos: p, radius: Geometry.shooterRadius)
+        body.inHole = hole
+        kinds[body.id] = body.kind
+        world.bodies.append(body)
+        marbleIDs[player] = body.id
+        if player == current { shooterID = body.id }
+    }
 }

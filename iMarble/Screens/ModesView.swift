@@ -84,6 +84,7 @@ struct ModeIcon: View {
             case .triangle: focus = .zero; span = 220
             case .hole: focus = Geometry.holeCenter; span = 180
             case .line: focus = Vec2(0, 90); span = 300
+            case .covas: focus = Geometry.covas[1]; span = 290
             }
             let scale = size.width / CGFloat(span)
             let t = BoardTransform(scale: scale, origin: CGPoint(x: size.width / 2 + CGFloat(focus.x) * scale,
@@ -101,6 +102,16 @@ struct ModeIcon: View {
                 let r = t.length(22)
                 g.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
                        with: .radialGradient(Gradient(colors: [Color(hex: 0x0D0805), Color(hex: 0x3A2414)]), center: c, startRadius: 0, endRadius: r))
+            case .covas:
+                for p in Geometry.covas {
+                    let c = t.screen(p)
+                    let r = t.length(24)
+                    g.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
+                           with: .radialGradient(Gradient(colors: [Color(hex: 0x0D0805), Color(hex: 0x3A2414)]), center: c, startRadius: 0, endRadius: r))
+                }
+                // One marble on its way from hole 1 to hole 2.
+                MarbleArt.draw(g, look: .game(decade: decade, tint: 1), at: t.screen(Geometry.covas[0] + Vec2(16, 48)),
+                               radius: t.length(Geometry.shooterRadius * 1.2), shadowLength: 0.8)
             }
             let positions = Layouts.positions(for: mode, seed: 21)
             for (i, p) in positions.enumerated() {

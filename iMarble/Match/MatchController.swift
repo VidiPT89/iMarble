@@ -35,6 +35,9 @@ final class MatchController {
         var hands = Tally()
         var points = Tally()
         var handScore = Tally()
+        var covas = Tally()
+        /// Three Holes: the next hole (1 to 3) for whoever is playing, nil for a matador.
+        var nextCova: Int?
         var current: Player = .me
         var sudden = false
     }
@@ -42,7 +45,7 @@ final class MatchController {
     struct Result: Equatable {
         var winner: Player?
         var lastHand: Tally
-        var isHole: Bool
+        var scoreKey: L10n.Key
         var forKeeps: Bool
         var pouchChange: Int
         var newGlass: [MarbleDesign]
@@ -85,7 +88,14 @@ final class MatchController {
         self.config = config
         self.app = app
         let seed = config.daily == nil ? UInt32.random(in: 1...UInt32.max) : 1
-        state = MatchState(mode: config.mode, decade: config.decade, seed: seed, dailyDate: config.daily?.date)
+        // A single game (The Hole, Three Holes) has no second hand to even out who
+        // starts, so that is a toss, as in the schoolyard. The daily one is fixed by the date.
+        var starter = Player.me
+        if config.mode.isSingleGame {
+            let toss = config.daily.map { fnv1a32($0.date + ":starter") } ?? UInt32.random(in: 0...1)
+            starter = toss % 2 == 0 ? .me : .rival
+        }
+        state = MatchState(mode: config.mode, decade: config.decade, seed: seed, dailyDate: config.daily?.date, starter: starter)
         showCoach = !app.progress.seenCoach.contains(config.mode.rawValue)
         updateScoreboard()
     }
@@ -106,6 +116,14 @@ final class MatchController {
             if config.forKeeps, app.progress.pouch.stake() {
                 staked = true
                 app.saveProgress()
+            }
+            // The toss of a single game is shown, so a rival's first flick is not a surprise.
+            if mode.isSingleGame {
+                let key: L10n.Key = state.current == .me ? .youStart : .rivalStarts
+                bannerCounter += 1
+                banner = Banner(key: key, id: bannerCounter)
+                bannerTimer = 1.6
+                AccessibilityNotification.Announcement(app.t(key)).post()
             }
         }
         proxy.onTick = { [weak self] link in
@@ -293,9 +311,20 @@ final class MatchController {
             target = state.gameBodies.min { $0.pos.distance(to: s.pos) < $1.pos.distance(to: s.pos) }?.pos ?? .zero
         case .line: target = s.pos + Vec2(0, 100)
         case .hole: target = Geometry.holeCenter
+        case .covas:
+            target = state.nextCova(for: .me).map { Geometry.covas[$0] }
+                ?? state.marble(of: .rival)?.pos ?? Geometry.covas[1]
         }
         let dir = (target - s.pos).normalized
-        guard let shot = Flick.shot(pull: -dir * 90, sensitivity: app.settings.sensitivity) else { return }
+        var pull = 90.0
+        if mode == .covas {
+            // A roll that reaches the target and drops in, not a knock-out flick.
+            let reach = max(target.distance(to: s.pos) - 12, 0)
+            let speed = (150 * 150 + 2 * decade.deceleration * reach).squareRoot() / app.settings.sensitivity
+            let t = clamp((speed - Flick.minSpeed) / (Flick.maxSpeed - Flick.minSpeed), 0, 1)
+            pull = Flick.minPull + t * (Flick.maxPull - Flick.minPull)
+        }
+        guard let shot = Flick.shot(pull: -dir * pull, sensitivity: app.settings.sensitivity) else { return }
         markCoachSeen()
         fire(shot)
     }
@@ -327,10 +356,11 @@ final class MatchController {
             case let .physics(.wall(_, point, strength)):
                 SoundEngine.shared.play(.wall(strength: strength))
                 if !reduceMotion && strength > 300 { effects.dust(at: point, count: 4, strength: strength * 0.5) }
-            case let .physics(.captured(id, at, velocity)):
+            case let .physics(.captured(id, _, at, velocity)):
                 SoundEngine.shared.play(.hole)
                 Haptics.shared.play(.medium)
-                if !reduceMotion, let kind = state.kinds[id] {
+                // In Three Holes the marble stays in the hole: nothing leaves the ground.
+                if mode == .hole, !reduceMotion, let kind = state.kinds[id] {
                     let radius = kind.isShooter ? Geometry.shooterRadius : Geometry.gameRadius
                     effects.ghosts.append(.init(kind: kind, pos: at, vel: velocity, rolled: 0, radius: radius,
                                                 life: 0.38, sinkTarget: Geometry.holeCenter, start: at))
@@ -354,11 +384,14 @@ final class MatchController {
             SoundEngine.shared.play(.burnt)
             Haptics.shared.play(.rigid)
         }
+        if report.becameMatador || report.killed {
+            Haptics.shared.play(.rigid)
+        }
         updateScoreboard()
         if report.matchOver || report.handOver {
-            handBanner = mode == .hole ? nil : HandBanner(winner: report.handWinner, matchOver: report.matchOver, nextSudden: state.sudden)
+            handBanner = mode.isSingleGame ? nil : HandBanner(winner: report.handWinner, matchOver: report.matchOver, nextSudden: state.sudden)
             stage = .handBanner
-            stageTimer = report.matchOver ? (mode == .hole ? 0.9 : 1.3) : 1.8
+            stageTimer = report.matchOver ? (mode.isSingleGame ? 0.9 : 1.3) : 1.8
         } else {
             stage = .between
             stageTimer = 0.35
@@ -367,6 +400,7 @@ final class MatchController {
 
     private func updateScoreboard() {
         let s = Scoreboard(hands: state.hands, points: state.points, handScore: state.handScore,
+                           covas: state.covas, nextCova: state.nextCova(for: state.current).map { $0 + 1 },
                            current: state.current, sudden: state.sudden)
         if s != scoreboard { scoreboard = s }
     }
@@ -378,7 +412,8 @@ final class MatchController {
                                    winner: state.matchWinner, forKeeps: staked, stats: state.stats)
         let outcome = app.progress.record(summary, today: app.today)
         app.saveProgress()
-        result = Result(winner: state.matchWinner, lastHand: state.lastHandScore, isHole: mode == .hole,
+        let scoreKey: L10n.Key = mode == .hole ? .points : (mode == .covas ? .covasRun : .lastHand)
+        result = Result(winner: state.matchWinner, lastHand: state.lastHandScore, scoreKey: scoreKey,
                         forKeeps: staked, pouchChange: outcome.pouchChange, newGlass: outcome.newlyUnlocked,
                         dailyDone: outcome.firstDailyWin)
         staked = false

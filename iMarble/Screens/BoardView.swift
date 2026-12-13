@@ -84,6 +84,14 @@ private struct BoardCanvas: View {
         }
     }
 
+    /// Three Holes: the next hole of the player on turn, or for a matador the rival's marble.
+    private func covasGoal(_ state: MatchState) -> (pos: Vec2, radius: Double)? {
+        if let next = state.nextCova(for: state.current) {
+            return (Geometry.covas[next], 30)
+        }
+        return state.marble(of: state.current.other).map { ($0.pos, Geometry.shooterRadius + 9) }
+    }
+
     private func draw(_ ctx: GraphicsContext) {
         let t = transform
         let state = controller.state
@@ -158,6 +166,18 @@ private struct BoardCanvas: View {
                        style: StrokeStyle(lineWidth: max(1.2, 1.8 * t.scale), lineCap: .round, dash: [4, 5]))
         }
 
+        // Three Holes: a chalk-dust ring around where the player on turn has to go next.
+        if controller.mode == .covas, controller.stage != .rolling, controller.stage != .finished,
+           let goal = covasGoal(state) {
+            let c = t.screen(goal.pos)
+            let r = t.length(goal.radius)
+            let pulse = reduceMotion ? 0.5 : 0.5 + 0.5 * sin(controller.clock * 2.6)
+            let tone = state.current == .me ? Palette.amberLight : Palette.paper
+            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
+                       with: .color(tone.opacity(0.45 + 0.3 * pulse)),
+                       style: StrokeStyle(lineWidth: max(1.5, t.length(2.2)), lineCap: .round, dash: [t.length(6), t.length(5)]))
+        }
+
         // Your shooter glows softly while it waits for your thumb.
         if controller.canAim, controller.drag == nil, let s = state.shooter {
             let c = t.screen(s.pos)
@@ -179,12 +199,15 @@ private struct BoardCanvas: View {
                 screenPos.y -= t.scale * 0.6
             }
             let (lk, ring) = look(for: b.kind)
+            // Resting at the bottom of a hole: a little smaller, and no shadow on the ground.
+            let sunk = b.inHole != nil && !b.isMoving && controller.mode == .covas
             let squash = effects.squashes[b.id]
             let squashAmount = squash.map { CGFloat($0.amount * (1 - $0.age / Effects.Squash.life)) } ?? 0
             MarbleArt.draw(ctx, look: lk, at: screenPos, radius: t.length(b.radius),
                            roll: reduceMotion ? 0 : b.rolled / b.radius,
-                           shadowLength: style.shadowLength, speed: b.motion.length,
-                           squash: squashAmount, squashAngle: -(squash?.angle ?? 0), ring: ring, tilt: tilt)
+                           shadowLength: sunk ? 0 : style.shadowLength, speed: b.motion.length,
+                           squash: squashAmount, squashAngle: -(squash?.angle ?? 0), ring: ring,
+                           scale: sunk ? 0.84 : 1, tilt: tilt)
         }
 
         // Glints of glass on a win.

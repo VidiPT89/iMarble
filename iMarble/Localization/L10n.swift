@@ -13,19 +13,20 @@ enum L10n {
         case play, modes, collection, records, settings, rules, again, home, pause, resume, leave
         case language, portuguese, english, appearance, dark, light, system
         case sound, haptics, sensitivity, aim, aimShort, aimLong, hand, right, left
-        case ring, hole, line, triangle, daily
+        case ring, hole, line, triangle, covas, daily
         case kid, rival, champion, friendly, keeps
         case pull, rivalAims, coach, out, sunk, burnt, miss, yourShooter
         case emptyRecords, emptyPouch, dailyDone, saveFailed, privacy
         case decade60, decade70, decade80, decade90
 
-        case rulesRing, rulesHole, rulesLine, rulesTriangle
-        case tagRing, tagHole, tagLine, tagTriangle, tagDaily
+        case rulesRing, rulesHole, rulesLine, rulesTriangle, rulesCovas
+        case tagRing, tagHole, tagLine, tagTriangle, tagCovas, tagDaily
+        case cova, wrongCova, matador, killed, nextCova, hunt, covasRun
         case level, stake, stakeKeeps, stakeFriendly, decade, today, dailyNote, dailyWonToday
         case designMilk, designAmber, designCatsEye, designGalaxy, designClay, designAgate
-        case designOnion, designSteel, designSun, designSchoolyard, designNight, designClearGlass
+        case designOnion, designSteel, designMatador, designSun, designSchoolyard, designNight, designClearGlass
         case unlockMilk, unlockAmber, unlockCatsEye, unlockGalaxy, unlockClay, unlockAgate
-        case unlockOnion, unlockSteel, unlockSun, unlockSchoolyard, unlockNight, unlockClearGlass
+        case unlockOnion, unlockSteel, unlockMatador, unlockSun, unlockSchoolyard, unlockNight, unlockClearGlass
         case recHands, recWins, recLosses, recDraws, recOut, recHoles, recBurnt
         case recBestStreak, recDaily, recDayStreak, recKeeps
         case resultWin, resultLose, resultDraw, lastHand, points, hands
@@ -33,7 +34,7 @@ enum L10n {
         case you, yourTurn, rivalTurn, sudden, suddenHole
         case handYours, handRival, handDraw
         case pouch, pouchCount, close, privacyPolicy, inUse, tapToUse, game
-        case shootHint, version, skip
+        case shootHint, version, skip, youStart, rivalStarts
     }
 
     static func text(_ key: Key, _ lang: Language) -> String {
@@ -73,6 +74,7 @@ enum L10n {
         .hole: "O Buraco",
         .line: "A Linha",
         .triangle: "O Triângulo",
+        .covas: "As Três Covas",
         .daily: "Recreio do dia",
         .kid: "Miúdo",
         .rival: "Rival",
@@ -97,18 +99,27 @@ enum L10n {
         .decade80: "Anos 80",
         .decade90: "Anos 90",
 
-        .rulesRing: "Faz sair as berlindes do giz.\nSe o atirador ficar lá dentro, queimas a vez.\nSe ficares de fora e tiveres feito sair alguma, atiras outra vez desse sítio.\nGanha quem fizer duas mãos primeiro.",
-        .rulesHole: "Atira as berlindes ao buraco. Cada uma vale um.\nO atirador a cair vale dois e acaba a vez.\nParar colado ao buraco também acaba a vez.\nGanha quem chegar aos cinco pontos.",
-        .rulesLine: "Faz passar as berlindes da meta.\nSe o atirador passar a meta, queimas a vez.\nSe marcares e ficares aquém, continuas desse sítio.\nGanha quem fizer duas mãos primeiro.",
+        .rulesRing: "Faz sair os berlindes do giz.\nSe o atirador ficar lá dentro, queimas a vez.\nSe ficares de fora e tiveres feito sair algum, atiras outra vez desse sítio.\nGanha quem fizer duas mãos primeiro.",
+        .rulesHole: "Mete os berlindes no buraco. Cada um vale um ponto.\nO atirador a cair vale dois e acaba a vez.\nParar colado ao buraco também acaba a vez.\nGanha quem chegar aos cinco pontos.",
+        .rulesLine: "Faz passar os berlindes da meta.\nSe o atirador passar a meta, queimas a vez.\nSe marcares e ficares aquém, continuas desse sítio.\nGanha quem fizer duas mãos primeiro.",
         .rulesTriangle: "O mesmo que a roda, com dez berlindes em triângulo.\nFaz sair do anel.\nAtirador lá dentro, vez queimada.\nGanha quem fizer duas mãos primeiro.",
-        .tagRing: "Seis berlindes no círculo de giz. Faz-as sair.",
-        .tagHole: "Quatro à volta do buraco. Cada uma conta.",
-        .tagLine: "Sete em fila. Empurra-as para lá da meta.",
+        .tagRing: "Seis berlindes no círculo de giz. Faz-os sair.",
+        .tagHole: "Quatro à volta do buraco. Cada um conta.",
+        .tagLine: "Sete em fila. Empurra-os para lá da meta.",
         .tagTriangle: "Dez em triângulo, como no recreio.",
+        .tagCovas: "Três covas em fila. Ida e volta, e depois mata o rival.",
+        .rulesCovas: "Do risco, mete o berlinde na 1.ª cova, depois na 2.ª e na 3.ª, e volta à 2.ª e à 1.ª.\nSempre que acertas na cova seguinte, continuas a jogar de dentro dela.\nSe falhares, ou caíres numa cova fora de ordem, passas a vez. O berlinde fica onde parou.\nQuem fizer o percurso todo passa a matador, e ganha quando acertar no berlinde do rival.",
+        .cova: "Cova",
+        .wrongCova: "Cova errada",
+        .matador: "Matador!",
+        .killed: "Mataste!",
+        .nextCova: "Próxima: cova %d",
+        .hunt: "Acerta no berlinde do rival",
+        .covasRun: "Percurso",
         .tagDaily: "Um jogo por dia, igual em todos os telemóveis.",
         .level: "Nível",
         .stake: "Aposta",
-        .stakeKeeps: "Aposta uma berlinde Leite. Quem ganha a partida leva as duas.",
+        .stakeKeeps: "Aposta um berlinde Leite. Quem ganha a partida leva os dois.",
         .stakeFriendly: "Não mexe na bolsa.",
         .decade: "Década",
         .today: "Hoje",
@@ -123,11 +134,12 @@ enum L10n {
         .designAgate: "Ágata",
         .designOnion: "Cebola",
         .designSteel: "Aço",
+        .designMatador: "Matador",
         .designSun: "Sol",
         .designSchoolyard: "Recreio",
         .designNight: "Noite",
         .designClearGlass: "Vidro limpo",
-        .unlockMilk: "Desde o início. É a berlinde da aposta.",
+        .unlockMilk: "Desde o início. É o berlinde da aposta.",
         .unlockAmber: "Desde o início. É o teu atirador.",
         .unlockCatsEye: "Ganha uma mão da Roda.",
         .unlockGalaxy: "Ganha a Roda ao Campeão do recreio.",
@@ -135,22 +147,23 @@ enum L10n {
         .unlockAgate: "Ganha uma partida do Buraco.",
         .unlockOnion: "Ganha uma partida da Linha.",
         .unlockSteel: "Ganha uma partida do Triângulo.",
+        .unlockMatador: "Ganha uma partida das Três Covas.",
         .unlockSun: "Ganha um Recreio do dia.",
         .unlockSchoolyard: "Ganha o Recreio do dia três dias seguidos.",
         .unlockNight: "Chega às 10 vitórias.",
-        .unlockClearGlass: "Ganha uma partida em cada uma das quatro modalidades.",
+        .unlockClearGlass: "Ganha uma partida em cada uma das cinco modalidades.",
 
         .recHands: "Mãos jogadas",
         .recWins: "Vitórias",
         .recLosses: "Derrotas",
         .recDraws: "Empates",
-        .recOut: "Berlindes feitas sair",
+        .recOut: "Berlindes feitos sair",
         .recHoles: "Buracos",
         .recBurnt: "Piparotes queimados",
         .recBestStreak: "Melhor série de vitórias",
         .recDaily: "Recreios do dia ganhos",
         .recDayStreak: "Série de dias",
-        .recKeeps: "Berlindes ganhas a sério",
+        .recKeeps: "Berlindes ganhos a sério",
 
         .resultWin: "Ganhaste a partida",
         .resultLose: "O rival ganhou a partida",
@@ -162,7 +175,7 @@ enum L10n {
         .pouchDown: "A bolsa perdeu %d.",
         .pouchSame: "A bolsa fica igual.",
         .pouchFriendly: "À amizade: a bolsa não mexe.",
-        .newGlass: "Berlinde nova",
+        .newGlass: "Berlinde novo",
         .you: "Tu",
         .yourTurn: "A tua vez",
         .rivalTurn: "Vez do rival",
@@ -181,6 +194,8 @@ enum L10n {
         .shootHint: "Toca duas vezes para um piparote médio em frente.",
         .version: "Versão",
         .skip: "Saltar",
+        .youStart: "Começas tu",
+        .rivalStarts: "Começa o rival",
     ]
 
     static let en: [Key: String] = [
@@ -215,6 +230,7 @@ enum L10n {
         .hole: "The Hole",
         .line: "The Line",
         .triangle: "The Triangle",
+        .covas: "Three Holes",
         .daily: "Schoolyard of the Day",
         .kid: "Kid",
         .rival: "Rival",
@@ -247,6 +263,15 @@ enum L10n {
         .tagHole: "Four around the hole. Every one counts.",
         .tagLine: "Seven in a row. Push them over the line.",
         .tagTriangle: "Ten in a triangle, schoolyard style.",
+        .tagCovas: "Three holes in a row. There and back, then hunt the rival.",
+        .rulesCovas: "From the risco, get your marble into hole 1, then 2 and 3, and back to 2 and 1.\nEvery time you make the next hole, you play on from inside it.\nIf you miss, or drop into a hole out of order, the turn passes. Your marble stays where it stopped.\nFinish the run and you become the matador: hit the rival's marble to win.",
+        .cova: "Hole",
+        .wrongCova: "Wrong hole",
+        .matador: "Matador!",
+        .killed: "Got you!",
+        .nextCova: "Next: hole %d",
+        .hunt: "Hit the rival's marble",
+        .covasRun: "Run",
         .tagDaily: "One match a day, the same on every phone.",
         .level: "Level",
         .stake: "Stake",
@@ -265,6 +290,7 @@ enum L10n {
         .designAgate: "Agate",
         .designOnion: "Onion",
         .designSteel: "Steel",
+        .designMatador: "Matador",
         .designSun: "Sun",
         .designSchoolyard: "Schoolyard",
         .designNight: "Night",
@@ -277,10 +303,11 @@ enum L10n {
         .unlockAgate: "Win a match of The Hole.",
         .unlockOnion: "Win a match of The Line.",
         .unlockSteel: "Win a match of The Triangle.",
+        .unlockMatador: "Win a match of Three Holes.",
         .unlockSun: "Win a Schoolyard of the Day.",
         .unlockSchoolyard: "Win the Schoolyard of the Day three days in a row.",
         .unlockNight: "Reach 10 wins.",
-        .unlockClearGlass: "Win a match in each of the four modes.",
+        .unlockClearGlass: "Win a match in each of the five modes.",
 
         .recHands: "Hands played",
         .recWins: "Wins",
@@ -323,6 +350,8 @@ enum L10n {
         .shootHint: "Double tap for a medium flick straight ahead.",
         .version: "Version",
         .skip: "Skip",
+        .youStart: "You start",
+        .rivalStarts: "The rival starts",
     ]
 }
 
@@ -333,6 +362,7 @@ extension Mode {
         case .hole: return .hole
         case .line: return .line
         case .triangle: return .triangle
+        case .covas: return .covas
         }
     }
 
@@ -342,6 +372,7 @@ extension Mode {
         case .hole: return .rulesHole
         case .line: return .rulesLine
         case .triangle: return .rulesTriangle
+        case .covas: return .rulesCovas
         }
     }
 
@@ -351,6 +382,7 @@ extension Mode {
         case .hole: return .tagHole
         case .line: return .tagLine
         case .triangle: return .tagTriangle
+        case .covas: return .tagCovas
         }
     }
 }
@@ -383,6 +415,10 @@ extension ShotOutcome {
         case .sunk: return .sunk
         case .burnt: return .burnt
         case .miss: return .miss
+        case .cova: return .cova
+        case .wrongCova: return .wrongCova
+        case .matador: return .matador
+        case .killed: return .killed
         }
     }
 }
@@ -398,6 +434,7 @@ extension MarbleDesign {
         case .agate: return .designAgate
         case .onion: return .designOnion
         case .steel: return .designSteel
+        case .matador: return .designMatador
         case .sun: return .designSun
         case .schoolyard: return .designSchoolyard
         case .night: return .designNight

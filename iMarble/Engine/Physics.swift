@@ -30,6 +30,9 @@ struct Body: Identifiable, Equatable, Sendable {
     var prevPos: Vec2
     /// True while the marble is crossing the lip of the hole too fast.
     var onLip = false
+    /// The hole this marble is resting in, or starting from. That hole leaves it
+    /// alone until it has rolled clear of the rim.
+    var inHole: Int?
 
     init(id: Int, kind: BodyKind, pos: Vec2, radius: Double) {
         self.id = id
@@ -53,7 +56,7 @@ struct Hole: Equatable, Sendable {
 enum PhysicsEvent: Equatable, Sendable {
     case collision(a: Int, b: Int, point: Vec2, normal: Vec2, strength: Double)
     case wall(id: Int, point: Vec2, strength: Double)
-    case captured(id: Int, at: Vec2, velocity: Vec2)
+    case captured(id: Int, hole: Int, at: Vec2, velocity: Vec2)
     case lipKiss(id: Int, at: Vec2)
 }
 
@@ -74,13 +77,21 @@ struct World: Equatable, Sendable {
 
     var bodies: [Body] = []
     var deceleration: Double
-    var hole: Hole?
+    var holes: [Hole]
+    /// False: a captured marble leaves the ground (The Hole). True: it stays
+    /// at the bottom of the hole and plays out from there (Three Holes).
+    var keepsCaptured: Bool
     /// Seconds since the last flick.
     var shotClock: Double = 0
 
     init(deceleration: Double, hole: Hole? = nil) {
+        self.init(deceleration: deceleration, holes: hole.map { [$0] } ?? [], keepsCaptured: false)
+    }
+
+    init(deceleration: Double, holes: [Hole], keepsCaptured: Bool) {
         self.deceleration = deceleration
-        self.hole = hole
+        self.holes = holes
+        self.keepsCaptured = keepsCaptured
     }
 
     var isSettled: Bool { !bodies.contains { $0.isMoving } }
@@ -131,37 +142,62 @@ struct World: Equatable, Sendable {
             bodies[i] = b
         }
 
-        // 2. The hole: a gentle slope, a capture, or a kiss on the lip.
-        if let hole {
+        // 2. The holes: a gentle slope, a capture, or a kiss on the lip.
+        if !holes.isEmpty {
             var captured: [Int] = []
             for i in bodies.indices {
                 var b = bodies[i]
-                let toCenter = hole.center - b.pos
-                let d = toCenter.length
-                let speed = b.motion.length
-                if d < hole.captureRadius && speed < hole.captureSpeed {
-                    captured.append(b.id)
-                    events.append(.captured(id: b.id, at: b.pos, velocity: b.motion))
-                    continue
-                }
-                if d < hole.visualRadius {
-                    if speed >= hole.captureSpeed {
-                        if !b.onLip {
-                            b.onLip = true
-                            // Deterministic deflection: away from the side it touched.
-                            let v = b.motion
-                            let cross = v.x * toCenter.y - v.y * toCenter.x
-                            let angle = (cross >= 0 ? -1.0 : 1.0) * 0.32 * (1 - d / hole.visualRadius + 0.3)
-                            b.vel = v.rotated(by: angle) * 0.88
+                for (k, hole) in holes.enumerated() {
+                    let toCenter = hole.center - b.pos
+                    let d = toCenter.length
+                    if b.inHole == k {
+                        // Resting in this hole, or climbing out of it. Nudged but not out:
+                        // it settles back to the bottom instead of hanging over the pit.
+                        if d > hole.visualRadius + 2 {
+                            b.inHole = nil
+                        } else if d > 0.5 && d < hole.visualRadius - 4 && b.motion.length < World.stopSpeed * 2 {
+                            b.pos = hole.center
+                            b.vel = .zero
                             b.side = .zero
-                            events.append(.lipKiss(id: b.id, at: b.pos))
                         }
-                    } else if speed > 0 || d > 1 {
-                        // A slow marble on the rim leans towards the centre.
-                        b.vel += toCenter.normalized * (520 * World.dt)
+                        continue
                     }
-                } else if d > hole.visualRadius + 2 {
-                    b.onLip = false
+                    let speed = b.motion.length
+                    // Three Holes: a marble that comes to a stop over the pit drops in;
+                    // it cannot rest on thin air at the edge.
+                    let restsOverPit = keepsCaptured && d < hole.visualRadius - 4 && speed < World.stopSpeed * 2
+                    if (d < hole.captureRadius && speed < hole.captureSpeed) || restsOverPit {
+                        events.append(.captured(id: b.id, hole: k, at: b.pos, velocity: b.motion))
+                        if keepsCaptured {
+                            b.pos = hole.center
+                            b.vel = .zero
+                            b.side = .zero
+                            b.onLip = false
+                            b.inHole = k
+                        } else {
+                            captured.append(b.id)
+                        }
+                        break
+                    }
+                    if d < hole.visualRadius {
+                        if speed >= hole.captureSpeed {
+                            if !b.onLip {
+                                b.onLip = true
+                                // Deterministic deflection: away from the side it touched.
+                                let v = b.motion
+                                let cross = v.x * toCenter.y - v.y * toCenter.x
+                                let angle = (cross >= 0 ? -1.0 : 1.0) * 0.32 * (1 - d / hole.visualRadius + 0.3)
+                                b.vel = v.rotated(by: angle) * 0.88
+                                b.side = .zero
+                                events.append(.lipKiss(id: b.id, at: b.pos))
+                            }
+                        } else if speed > 0 || d > 1 {
+                            // A slow marble on the rim leans towards the centre.
+                            b.vel += toCenter.normalized * (520 * World.dt)
+                        }
+                    } else if d > hole.visualRadius + 2 && b.onLip && holes.allSatisfy({ $0.center.distance(to: b.pos) > $0.visualRadius + 2 }) {
+                        b.onLip = false
+                    }
                 }
                 bodies[i] = b
             }

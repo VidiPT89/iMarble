@@ -57,6 +57,9 @@ struct MarbleLook: Equatable {
             return MarbleLook(pattern: .onion, body: RGB(0xE8D9F0), accent: RGB(0xD7263D), accent2: RGB(0x1B998B), glass: 0.85, seed: 19)
         case .steel:
             return MarbleLook(pattern: .steel, body: RGB(0xA7ADB4), accent: RGB(0x5B6168), accent2: RGB(0xF2F4F6), glass: 1, seed: 23)
+        case .matador:
+            // Earth of the holes, with a cream and amber swirl.
+            return MarbleLook(pattern: .swirl, body: RGB(0x6B4226), accent: RGB(0xF6E7C1), accent2: RGB(0xF59E0B), glass: 0.9, seed: 47)
         case .sun:
             return MarbleLook(pattern: .sun, body: RGB(0xFFD23F), accent: RGB(0xF77F00), accent2: RGB(0xFFF4C2), glass: 0.95, seed: 29)
         case .schoolyard:

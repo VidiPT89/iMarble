@@ -50,7 +50,8 @@ enum GroundArt {
     static let chalk = Color(white: 0.97)
 
     /// The whole ground: earth, soft patches made of sines, grain, pebbles and light.
-    static func drawGround(_ ctx: GraphicsContext, size: CGSize, decade: Decade, transform: BoardTransform? = nil) {
+    static func drawGround(_ ctx: GraphicsContext, size: CGSize, decade: Decade, transform: BoardTransform? = nil,
+                           hopscotch: Bool = true) {
         let s = style(decade)
         let full = CGRect(origin: .zero, size: size)
         ctx.fill(Path(full), with: .color(s.base.color()))
@@ -95,7 +96,8 @@ enum GroundArt {
         } else if decade == .nineties {
             drawCementRim(ctx, size: size, transform: BoardTransform(fitting: size, padding: 0), rng: &rng)
         }
-        if decade == .eighties {
+        // Not under the numbered holes of Three Holes, where its 1 2 3 would mislead.
+        if decade == .eighties && hopscotch {
             drawHopscotch(ctx, transform: transform ?? BoardTransform(fitting: size, padding: 0))
         }
 
@@ -256,21 +258,34 @@ enum GroundArt {
         case .hole:
             let c = t.screen(Geometry.holeCenter)
             chalkCircle(ctx, center: c, radius: t.length(Geometry.stuckRadius), width: chalkWidth * 0.6, seed: seed &+ 11, opacity: 0.32)
-            let r = t.length(22)
-            // Rim of loose earth, then the pit.
-            ctx.fill(Path(ellipseIn: CGRect(x: c.x - r * 1.35, y: c.y - r * 1.3, width: r * 2.7, height: r * 2.6)),
-                     with: .radialGradient(Gradient(colors: [.black.opacity(0.0), .black.opacity(0.18), .clear]),
-                                           center: c, startRadius: r * 0.9, endRadius: r * 1.35))
-            ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
-                     with: .radialGradient(Gradient(stops: [
-                        .init(color: Color(hex: 0x0D0805), location: 0),
-                        .init(color: Color(hex: 0x24160C), location: 0.6),
-                        .init(color: style(decade).dark.darker(0.3).color(), location: 1),
-                     ]), center: CGPoint(x: c.x + r * 0.15, y: c.y + r * 0.2), startRadius: 0, endRadius: r))
-            var lipLight = Path()
-            lipLight.addArc(center: c, radius: r - 0.5, startAngle: .degrees(20), endAngle: .degrees(160), clockwise: false)
-            ctx.stroke(lipLight, with: .color(.white.opacity(0.18)), lineWidth: 1.5)
+            drawHole(ctx, center: c, radius: t.length(22), decade: decade)
+        case .covas:
+            // Three holes dug in a line, numbered in chalk beside each one.
+            for (i, p) in Geometry.covas.enumerated() {
+                let c = t.screen(p)
+                drawHole(ctx, center: c, radius: t.length(22), decade: decade)
+                let label = Text("\(i + 1)")
+                    .font(.system(size: max(10, t.length(17)), weight: .heavy, design: .rounded))
+                    .foregroundColor(chalk.opacity(0.62))
+                ctx.draw(label, at: CGPoint(x: c.x + t.length(44), y: c.y))
+            }
         }
+    }
+
+    /// A hole in the earth: a rim of loose soil, then the dark pit.
+    static func drawHole(_ ctx: GraphicsContext, center c: CGPoint, radius r: CGFloat, decade: Decade) {
+        ctx.fill(Path(ellipseIn: CGRect(x: c.x - r * 1.35, y: c.y - r * 1.3, width: r * 2.7, height: r * 2.6)),
+                 with: .radialGradient(Gradient(colors: [.black.opacity(0.0), .black.opacity(0.18), .clear]),
+                                       center: c, startRadius: r * 0.9, endRadius: r * 1.35))
+        ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
+                 with: .radialGradient(Gradient(stops: [
+                    .init(color: Color(hex: 0x0D0805), location: 0),
+                    .init(color: Color(hex: 0x24160C), location: 0.6),
+                    .init(color: style(decade).dark.darker(0.3).color(), location: 1),
+                 ]), center: CGPoint(x: c.x + r * 0.15, y: c.y + r * 0.2), startRadius: 0, endRadius: r))
+        var lipLight = Path()
+        lipLight.addArc(center: c, radius: r - 0.5, startAngle: .degrees(20), endAngle: .degrees(160), clockwise: false)
+        ctx.stroke(lipLight, with: .color(.white.opacity(0.18)), lineWidth: 1.5)
     }
 }
 
@@ -283,7 +298,8 @@ struct GroundLayer: View, Equatable {
     var body: some View {
         Canvas(rendersAsynchronously: false) { ctx, size in
             let t = BoardTransform(fitting: boardSize ?? size)
-            GroundArt.drawGround(ctx, size: size, decade: decade, transform: boardSize == nil ? nil : t)
+            GroundArt.drawGround(ctx, size: size, decade: decade, transform: boardSize == nil ? nil : t,
+                                 hopscotch: mode != .covas)
             if let mode {
                 GroundArt.drawMarkings(ctx, transform: t, mode: mode, decade: decade)
             }

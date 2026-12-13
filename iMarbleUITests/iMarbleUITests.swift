@@ -35,6 +35,24 @@ final class iMarbleUITests: XCTestCase {
         XCTAssertTrue(app.buttons["play"].waitForExistence(timeout: 5))
     }
 
+    func testThreeHolesStartsAndShowsTheRun() {
+        app.buttons["nav.modes"].tap()
+        let covas = app.buttons["mode.covas"]
+        XCTAssertTrue(covas.waitForExistence(timeout: 5))
+        covas.tap()
+        app.buttons["startMatch"].tap()
+        // Who starts is a toss: either side may be on turn.
+        let mine = app.staticTexts["Your turn"], theirs = app.staticTexts["Rival's turn"]
+        XCTAssertTrue(mine.waitForExistence(timeout: 5) || theirs.exists)
+        // On your turn the caption names the next hole.
+        if app.buttons["Your shooter"].waitForExistence(timeout: 20) {
+            XCTAssertTrue(app.staticTexts["Next: hole 1"].waitForExistence(timeout: 3))
+        }
+        app.buttons["pause"].tap()
+        app.buttons["Leave"].tap()
+        XCTAssertTrue(app.buttons["play"].waitForExistence(timeout: 5))
+    }
+
     func testPullAndReleasePlaysATurn() {
         app.buttons["play"].tap()
         let shooter = app.buttons["Your shooter"]

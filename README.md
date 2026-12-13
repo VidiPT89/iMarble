@@ -9,20 +9,21 @@
 <p align="center">
   <img src="docs/screenshots/home.png" width="230" alt="Home screen">
   <img src="docs/screenshots/match.png" width="230" alt="A match of The Triangle">
+  <img src="docs/screenshots/covas.png" width="230" alt="A match of Three Holes">
   <img src="docs/screenshots/collection.png" width="230" alt="Collection">
 </p>
 
 ## ✨ Features
 
-- ✅ Four schoolyard games: **The Ring**, **The Hole**, **The Line** and **The Triangle**, each with a short rules card before the match
+- ✅ Five schoolyard games: **The Ring**, **The Hole**, **The Line**, **The Triangle** and **Three Holes** (the traditional *três covas*), each with a short rules card before the match
 - ✅ A shooter you pull back and release, with a short aim line, a rubber band that thickens with power and a slight curve when you catch the marble off centre
 - ✅ Knock a marble out and you shoot again from where the shooter stopped; if the shooter stays in the ring, the turn is burnt
-- ✅ First to two hands (first to five points in The Hole), with a sudden hand after two draws in a row
+- ✅ First to two hands (first to five points in The Hole, one full game in Three Holes), with a sudden hand after two draws in a row; in the single-game modes a toss decides who starts
 - ✅ A rival that flicks by the same rules and the same physics, in three levels: Kid, Rival and Schoolyard Champion
 - ✅ Four decades, from the 60s to the 90s, each with its own ground, light and glass, and the same rules
 - ✅ Schoolyard of the Day: one seeded match per calendar day, the same on every device, with a streak of days
 - ✅ Friendly play, or for keeps with a pouch that never takes your shooter
-- ✅ Twelve glass designs to unlock, all drawn in code; they are cosmetic and never change the flick
+- ✅ Thirteen glass designs to unlock, all drawn in code; they are cosmetic and never change the flick
 - ✅ A short opening presentation, then straight into the home screen
 - ✅ Language in Settings: Português (PT-PT) and English, independent of the system language
 - ✅ Dark mode, Light mode and System mode, in Settings
@@ -77,7 +78,7 @@ xcodebuild -project iMarble.xcodeproj -scheme iMarble \
 
 From home, turn the decade dial to the 60s, 70s, 80s or 90s, then tap **Play** or pick a mode. Read the rules card, choose Kid, Rival or Schoolyard Champion, and leave **For keeps** off if you want a friendly match.
 
-Touch your shooter, pull back and release. In **The Ring** and **The Triangle**, a marble that leaves the chalk is yours, and you shoot again from where the shooter stopped. If the shooter stays inside, the turn is burnt. In **The Hole**, sink the marbles around the hole: each is a point, your shooter falling in is two. In **The Line**, knock them over the far chalk without crossing it yourself.
+Touch your shooter, pull back and release. In **The Ring** and **The Triangle**, a marble that leaves the chalk is yours, and you shoot again from where the shooter stopped. If the shooter stays inside, the turn is burnt. In **The Hole**, sink the marbles around the hole: each is a point, your shooter falling in is two. In **The Line**, knock them over the far chalk without crossing it yourself. In **Three Holes**, roll your marble into hole 1, 2 and 3 and back to 2 and 1; each hole made lets you play on from inside it, and your marble stays where it stops between turns. Finish the run and you are the matador: hit the rival's marble to win.
 
 **Schoolyard of the Day** is one seeded match for the calendar day. **Collection** shows every glass you have opened; tap one to use it as your shooter. **Records** keeps hands, wins and the daily streak on the device. **Settings** is where you choose Português (PT-PT) or English, and Dark, Light or System appearance, plus sound, haptics, flick sensitivity, the aim line and the hand for the pause button.
 

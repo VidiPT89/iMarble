@@ -9,9 +9,9 @@ struct DailyChallenge: Equatable, Sendable {
 
     init(date: String, dayOfYear: Int) {
         self.date = date
-        let modes: [Mode] = [.ring, .hole, .line, .triangle]
+        let modes: [Mode] = [.ring, .hole, .line, .triangle, .covas]
         let decades: [Decade] = [.sixties, .seventies, .eighties, .nineties]
-        mode = modes[dayOfYear % 4]
+        mode = modes[dayOfYear % modes.count]
         decade = decades[dayOfYear % 4]
     }
 
