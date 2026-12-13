@@ -155,7 +155,7 @@ struct World: Equatable, Sendable {
                         // it settles back to the bottom instead of hanging over the pit.
                         if d > hole.visualRadius + 2 {
                             b.inHole = nil
-                        } else if d > 0.5 && d < hole.visualRadius - 4 && b.motion.length < World.stopSpeed * 2 {
+                        } else if d > 0.5 && d < hole.visualRadius && b.motion.length < World.stopSpeed * 2 {
                             b.pos = hole.center
                             b.vel = .zero
                             b.side = .zero
@@ -163,9 +163,9 @@ struct World: Equatable, Sendable {
                         continue
                     }
                     let speed = b.motion.length
-                    // Three Holes: a marble that comes to a stop over the pit drops in;
+                    // Three Holes: a marble whose centre comes to a stop over the pit drops in;
                     // it cannot rest on thin air at the edge.
-                    let restsOverPit = keepsCaptured && d < hole.visualRadius - 4 && speed < World.stopSpeed * 2
+                    let restsOverPit = keepsCaptured && d < hole.visualRadius && speed < World.stopSpeed * 2
                     if (d < hole.captureRadius && speed < hole.captureSpeed) || restsOverPit {
                         events.append(.captured(id: b.id, hole: k, at: b.pos, velocity: b.motion))
                         if keepsCaptured {

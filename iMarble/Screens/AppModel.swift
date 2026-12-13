@@ -62,6 +62,10 @@ final class AppModel {
     #if DEBUG
     /// Debug builds only: lets the rival play both sides, and opens a screen directly.
     @ObservationIgnored private(set) var debugAutoplay = false
+    /// `-seed N`: the same layout and toss every time, for store screenshots.
+    @ObservationIgnored private(set) var debugSeed: UInt32?
+    /// `-freezeAfter N`: the match stops at the start of the turn after the Nth shot.
+    @ObservationIgnored private(set) var debugFreezeAfter: Int?
 
     private func applyDebugArguments() {
         let args = ProcessInfo.processInfo.arguments
@@ -70,6 +74,8 @@ final class AppModel {
             return args[i + 1]
         }
         debugAutoplay = args.contains("-autoplay")
+        debugSeed = value("-seed").flatMap { UInt32($0) }
+        debugFreezeAfter = value("-freezeAfter").flatMap { Int($0) }
         if let lang = value("-lang").flatMap(Language.init(rawValue:)) { settings.language = lang }
         if let look = value("-appearance").flatMap(Appearance.init(rawValue:)) { settings.appearance = look }
         if let d = value("-decade").flatMap(Int.init).flatMap(Decade.init(rawValue:)) { progress.decade = d }

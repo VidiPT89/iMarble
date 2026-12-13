@@ -4,7 +4,7 @@
 
 > A glass marble, a chalk ring and the schoolyard dust. The Portuguese berlinde of the 60s, 70s, 80s and 90s, back in your hand, for iPhone and iPad.
 
-[![Report Bug](https://img.shields.io/badge/Report-Bug-red)](https://github.com/VidiPT89/iMarble/issues) [![Request Feature](https://img.shields.io/badge/Request-Feature-blue)](https://github.com/VidiPT89/iMarble/issues)
+[![Download on the App Store](https://img.shields.io/badge/App_Store-Download-black?logo=apple)](https://apps.apple.com/app/id6845324993) [![Report Bug](https://img.shields.io/badge/Report-Bug-red)](https://github.com/VidiPT89/iMarble/issues) [![Request Feature](https://img.shields.io/badge/Request-Feature-blue)](https://github.com/VidiPT89/iMarble/issues)
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="230" alt="Home screen">

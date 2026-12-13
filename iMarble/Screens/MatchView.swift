@@ -148,7 +148,11 @@ struct MatchView: View {
         case .playerAim where controller.mode == .covas:
             caption = sb.nextCova.map { app.t(.nextCova, $0) } ?? app.t(.hunt)
         case .playerAim: caption = app.t(.pull)
-        case .rivalThinking, .rivalAiming: caption = app.t(.rivalAims)
+        case .rivalThinking where sb.current == .rival, .rivalAiming where sb.current == .rival:
+            caption = app.t(.rivalAims)
+        case .rivalThinking, .rivalAiming:
+            // Only in the debug demo, where the rival plays your side too.
+            caption = controller.mode == .covas ? (sb.nextCova.map { app.t(.nextCova, $0) } ?? app.t(.hunt)) : app.t(.pull)
         default: caption = " "
         }
         return (who, caption)

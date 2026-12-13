@@ -83,16 +83,27 @@ final class MatchController {
     @ObservationIgnored private var planTask: Task<Void, Never>?
     @ObservationIgnored private var bannerCounter = 0
     @ObservationIgnored private(set) var staked = false
+    #if DEBUG
+    @ObservationIgnored private var debugShots = 0
+    @ObservationIgnored private var debugFrozen = false
+    #endif
 
     init(config: MatchConfig, app: AppModel) {
         self.config = config
         self.app = app
-        let seed = config.daily == nil ? UInt32.random(in: 1...UInt32.max) : 1
+        var seed = config.daily == nil ? UInt32.random(in: 1...UInt32.max) : 1
+        var coin = UInt32.random(in: 0...1)
+        #if DEBUG
+        if config.daily == nil, let fixed = app.debugSeed {
+            seed = fixed
+            coin = fixed
+        }
+        #endif
         // A single game (The Hole, Three Holes) has no second hand to even out who
         // starts, so that is a toss, as in the schoolyard. The daily one is fixed by the date.
         var starter = Player.me
         if config.mode.isSingleGame {
-            let toss = config.daily.map { fnv1a32($0.date + ":starter") } ?? UInt32.random(in: 0...1)
+            let toss = config.daily.map { fnv1a32($0.date + ":starter") } ?? coin
             starter = toss % 2 == 0 ? .me : .rival
         }
         state = MatchState(mode: config.mode, decade: config.decade, seed: seed, dailyDate: config.daily?.date, starter: starter)
@@ -174,6 +185,9 @@ final class MatchController {
         lastTime = now
         dt = min(max(dt, 0), 1.0 / 20)
         guard !paused else { return }
+        #if DEBUG
+        if debugFrozen { return }
+        #endif
         clock += dt
         effects.update(dt: dt)
 
@@ -234,6 +248,13 @@ final class MatchController {
         guard state.phase == .aiming else { return }
         updateScoreboard()
         #if DEBUG
+        if let n = app.debugFreezeAfter, debugShots >= n {
+            debugFrozen = true
+            markCoachSeen()
+            stage = state.current == .me ? .playerAim : .rivalThinking
+            frame &+= 1
+            return
+        }
         if state.current == .me && app.debugAutoplay {
             markCoachSeen()
             startRivalTurn()
@@ -377,6 +398,9 @@ final class MatchController {
     }
 
     private func handle(_ report: ShotReport) {
+        #if DEBUG
+        debugShots += 1
+        #endif
         bannerCounter += 1
         banner = Banner(key: report.outcome.titleKey, id: bannerCounter)
         bannerTimer = 1.1
